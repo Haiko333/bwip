@@ -1,0 +1,27 @@
+name: smoke
+
+# Test réel contre Cloudflare sur les trois OS, lancé à la main (consomme du quota Cloudflare).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: bwip --cli (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: ICMP example
+        run: cargo run --release -p bwip-net --example probe
+      - name: full test
+        run: cargo run --release -p bwip -- --cli --max-mb 10 --seconds 4 --no-save
+      - name: json
+        run: cargo run --release -p bwip -- --json --max-mb 5 --seconds 3 --no-save --no-diag

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr" data-palette="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>bwip</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='4' height='12' fill='%2359d38c'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Martian Mono"; src: url("/fonts/martian-mono.woff2") format("woff2"); font-weight: 400 800; font-stretch: 87.5%; font-display: swap; }
+/* Palettes : DESIGN.md § 2. Auto = Craie en clair, Nuit en sombre. */
+:root {
+    --bg: oklch(0.975 0.006 250); --panel: oklch(0.995 0.003 250); --line: oklch(0.82 0.02 255);
+    --ink: oklch(0.25 0.04 265); --muted: oklch(0.5 0.03 260); --down: oklch(0.55 0.16 155);
+    --up: oklch(0.55 0.2 330); --lat: oklch(0.62 0.15 65); --bad: oklch(0.55 0.2 28); --ok: oklch(0.55 0.16 155);
+    --sel: var(--ink); --sel-ink: var(--bg);
+    --font: "Martian Mono", ui-monospace, "Cascadia Mono", monospace;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root[data-palette="auto"] {
+        --bg: oklch(0.17 0.02 265); --panel: oklch(0.2 0.025 265); --line: oklch(0.36 0.03 265);
+        --ink: oklch(0.92 0.015 250); --muted: oklch(0.7 0.025 255); --down: oklch(0.78 0.15 155);
+        --up: oklch(0.75 0.17 335); --lat: oklch(0.82 0.14 75); --bad: oklch(0.72 0.17 30); --ok: oklch(0.78 0.15 155);
+        color-scheme: dark;
+    }
+}
+:root[data-palette="nuit"] {
+    --bg: oklch(0.17 0.02 265); --panel: oklch(0.2 0.025 265); --line: oklch(0.36 0.03 265);
+    --ink: oklch(0.92 0.015 250); --muted: oklch(0.7 0.025 255); --down: oklch(0.78 0.15 155);
+    --up: oklch(0.75 0.17 335); --lat: oklch(0.82 0.14 75); --bad: oklch(0.72 0.17 30); --ok: oklch(0.78 0.15 155);
+    color-scheme: dark;
+}
+:root[data-palette="ambre"] {
+    --bg: oklch(0.16 0.015 60); --panel: oklch(0.19 0.02 60); --line: oklch(0.38 0.06 65);
+    --ink: oklch(0.85 0.14 75); --muted: oklch(0.66 0.09 70); --down: oklch(0.85 0.14 75);
+    --up: oklch(0.72 0.12 60); --lat: oklch(0.92 0.09 90); --bad: oklch(0.72 0.17 35); --ok: oklch(0.85 0.14 75);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 var(--font); font-stretch: 87.5%; transition: background-color 300ms var(--ease), color 300ms var(--ease); }
+.screen { max-width: 1480px; margin: 0 auto; padding: var(--s4) clamp(16px, 3vw, 40px) var(--s6); display: grid; gap: var(--s3); }
+:focus-visible { outline: 2px solid var(--lat); outline-offset: 2px; }
+.screen > * { min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 800; font-size: 15px; display: inline-flex; align-items: baseline; gap: 6px; }
+.brand::before { content: ""; width: 4px; height: 13px; background: var(--down); align-self: center; }
+.meta { color: var(--muted); min-width: 0; }
+.meta b { color: var(--ink); font-weight: 600; }
+.state.is-bad { color: var(--bad); }
+.keys { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.key { font: inherit; font-size: 12px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; min-height: 32px; cursor: pointer; transition: background-color 140ms var(--ease), color 140ms var(--ease); white-space: nowrap; }
+.key b { color: var(--down); }
+.key:hover { background: var(--sel); color: var(--sel-ink); }
+.key:hover b { color: inherit; }
+.key:active { transform: translateY(1px); }
+.key:disabled { cursor: not-allowed; border-style: dashed; color: var(--muted); }
+.key:disabled:hover { background: transparent; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s3); }
+.box { position: relative; grid-column: span 6; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); padding: var(--s5) var(--s4) var(--s4); min-width: 0; }
+.box--4 { grid-column: span 4; } .box--8 { grid-column: span 8; } .box--12 { grid-column: span 12; }
+.box > h2 { position: absolute; top: -0.75em; left: var(--s3); margin: 0; padding: 0 var(--s2); font-size: 12px; font-weight: 600; background: var(--panel); line-height: 1.4; }
+.box > .tag { position: absolute; top: -0.75em; right: var(--s3); padding: 0 var(--s2); font-size: 12px; background: var(--panel); color: var(--muted); line-height: 1.4; }
+.arrow-down { color: var(--down); } .arrow-up { color: var(--up); }
+.rate { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s4); margin-bottom: var(--s3); }
+.rate .v { font-size: clamp(40px, 5vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.rate .u { color: var(--muted); }
+.rate .peak { margin-left: auto; color: var(--muted); }
+.is-down .v, .is-down .plot { color: var(--down); }
+.is-up .v, .is-up .plot { color: var(--up); }
+.note { color: var(--muted); margin: 0; }
+.plot { display: block; width: 100%; height: 120px; }
+.lat .plot { color: var(--lat); height: 150px; }
+.lat-row { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin-bottom: var(--s3); }
+.lat-row b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.lat-row .bad { color: var(--bad); }
+.lat-row span { color: var(--muted); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px var(--s4); margin: 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.grade { display: inline-block; padding: 0 6px; color: var(--panel); font-weight: 800; border-radius: 2px; background: var(--muted); }
+.grade.is-good { background: var(--ok); } .grade.is-warn { background: var(--lat); } .grade.is-bad { background: var(--bad); }
+.say { font-size: clamp(16px, 1.6vw, 20px); font-weight: 600; margin: 0 0 var(--s2); }
+.say.is-good { color: var(--ok); } .say.is-warn { color: var(--lat); } .say.is-bad { color: var(--bad); }
+.say + p { margin: 0; color: var(--muted); max-width: 90ch; }
+.hops { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hops li { display: grid; grid-template-columns: 3ch minmax(0, 1fr) 9ch 12ch; gap: var(--s2); }
+.hops .n { color: var(--muted); }
+.hops .ms { text-align: right; font-variant-numeric: tabular-nums; }
+.hops .bar { display: block; height: 8px; align-self: center; background: var(--lat); border-radius: 1px; max-width: 100%; }
+.hops .none { color: var(--muted); }
+.hist .plot { color: var(--down); height: 150px; }
+.hist-l { display: flex; justify-content: space-between; color: var(--muted); margin-top: var(--s2); gap: var(--s3); }
+.scr { font-variant-numeric: tabular-nums; }
+dialog { border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); padding: var(--s5); max-width: min(900px, calc(100vw - 32px)); width: 100%; font: inherit; }
+dialog::backdrop { background: oklch(0.1 0.02 265 / 0.5); }
+dialog h2 { font-size: 13px; margin: 0 0 var(--s4); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px var(--s3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 400; }
+@media (max-width: 1000px) {
+    .box, .box--4, .box--8 { grid-column: span 12; }
+    .keys { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+    .hops li { grid-template-columns: 3ch minmax(0, 1fr) 9ch; }
+    .hops .bar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
+</style>
+</head>
+<body>
+<div class="screen">
+    <header class="head">
+        <span class="brand">bwip</span>
+        <span class="meta"><b id="m-server">Cloudflare</b> · <b id="m-isp">—</b> · <span id="m-time">—</span> · <span class="state" id="state" aria-live="polite">démarrage…</span></span>
+        <nav class="keys" aria-label="Raccourcis">
+            <button class="key" type="button" id="k-run" aria-keyshortcuts="r"><b>R</b> relancer</button>
+            <button class="key" type="button" id="k-pal" aria-keyshortcuts="c"><b>C</b> palette : <span id="pal-name">auto</span></button>
+            <button class="key" type="button" id="k-priv" aria-keyshortcuts="p" aria-pressed="false"><b>P</b> confidentialité : <span id="priv-name">non</span></button>
+            <button class="key" type="button" id="k-hist" aria-keyshortcuts="h"><b>H</b> historique</button>
+            <button class="key" type="button" id="k-json" aria-keyshortcuts="j" disabled><b>J</b> copier JSON</button>
+        </nav>
+    </header>
+
+    <div class="grid">
+        <section class="box is-down" aria-labelledby="h-down">
+            <h2 id="h-down"><span class="arrow-down">↓</span> téléchargement</h2><span class="tag">Mbit/s</span>
+            <div class="rate"><span class="v scr" id="v-down">…</span><span class="u">Mbit/s</span><span class="peak" id="peak-down"></span></div>
+            <canvas class="plot" id="p-down" aria-hidden="true"></canvas>
+        </section>
+        <section class="box is-up" aria-labelledby="h-up">
+            <h2 id="h-up"><span class="arrow-up">↑</span> envoi</h2><span class="tag">Mbit/s</span>
+            <div class="rate"><span class="v scr" id="v-up">…</span><span class="u">Mbit/s</span><span class="peak" id="peak-up"></span></div>
+            <canvas class="plot" id="p-up" aria-hidden="true"></canvas>
+        </section>
+
+        <section class="box box--8 lat" aria-labelledby="h-lat">
+            <h2 id="h-lat">latence pendant tout le test</h2><span class="tag">ms</span>
+            <div class="lat-row"><span>repos <b class="scr" id="v-idle">…</b> ms</span><span>sous charge <b class="scr" id="v-loaded">…</b> ms</span><span>gigue <b class="scr" id="v-jitter">…</b> ms</span><span>perte <b class="scr" id="v-loss">…</b> %</span></div>
+            <canvas class="plot" id="p-lat" aria-hidden="true"></canvas>
+        </section>
+        <section class="box box--4" aria-labelledby="h-diag">
+            <h2 id="h-diag">diagnostic</h2>
+            <dl class="kv">
+                <dt>bufferbloat</dt><dd id="d-grade">—</dd>
+                <dt>perte</dt><dd id="d-loss">—</dd>
+                <dt>dns</dt><dd id="d-dns">—</dd>
+                <dt>mtu</dt><dd id="d-mtu">—</dd>
+                <dt>tls</dt><dd id="d-tls">—</dd>
+                <dt>ip</dt><dd id="d-ip">—</dd>
+                <dt>interface</dt><dd id="d-iface">—</dd>
+                <dt>vpn</dt><dd id="d-vpn">—</dd>
+            </dl>
+        </section>
+
+        <section class="box box--12" aria-labelledby="h-say">
+            <h2 id="h-say">lecture</h2>
+            <p class="say" id="say">Mesure en cours</p>
+            <p id="say-detail">La lecture du test s’affiche à la fin : débit, réactivité sous charge, pertes.</p>
+        </section>
+
+        <section class="box" aria-labelledby="h-route">
+            <h2 id="h-route">chemin</h2><span class="tag" id="hops-count">—</span>
+            <ol class="hops" id="hops"><li><span class="n"></span><span class="none">Le chemin est mesuré en fin de test.</span></li></ol>
+        </section>
+        <section class="box hist" aria-labelledby="h-hist">
+            <h2 id="h-hist">derniers tests</h2><span class="tag">↓ Mbit/s</span>
+            <canvas class="plot" id="p-hist" role="img" aria-label="Débit descendant des derniers tests"></canvas>
+            <div class="hist-l"><span id="hist-first"></span><span id="hist-last"></span></div>
+        </section>
+    </div>
+</div>
+
+<dialog id="history" aria-labelledby="hist-title">
+    <h2 id="hist-title">historique</h2>
+    <div class="table-wrap"><table><thead><tr><th>date</th><th>↓ Mbit/s</th><th>↑ Mbit/s</th><th>repos</th><th>charge</th><th>note</th><th>perte</th></tr></thead><tbody id="hist-body"></tbody></table></div>
+    <p class="note">Échap pour fermer. Supprimer un test : <code>bwip</code> dans le terminal, H puis D.</p>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

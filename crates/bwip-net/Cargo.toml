@@ -1,0 +1,11 @@
+[package]
+name = "bwip-net"
+description = "Sondes ICMP sans privilèges (écho, TTL, ne pas fragmenter) pour Linux, macOS et Windows"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+socket2 = { version = "0.6", features = ["all"] }
