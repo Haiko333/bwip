@@ -85,7 +85,7 @@ fn text(o: &mut impl Write, r: &Report, privacy: bool) -> std::io::Result<()> {
     )?;
     writeln!(o, "  dns               {}", r.dns.as_ref().map(|d| format!("{} ms", ms(d.cold_ms))).unwrap_or_else(dash))?;
     writeln!(o, "  mtu               {}", r.mtu.as_ref().map(|m| format!("{} octets", m.bytes)).unwrap_or_else(dash))?;
-    writeln!(o, "  chemin            {}", crate::format::hops(r.trace.len()))?;
+    writeln!(o, "  chemin            {}", if r.trace.is_empty() { "—".into() } else { crate::format::hops(r.trace.len()) })?;
     writeln!(o)?;
     writeln!(o, "  {} · {} · {}", r.server, private(c.isp.as_deref(), privacy), private(c.interface.as_deref(), privacy))?;
     for s in &r.skipped {

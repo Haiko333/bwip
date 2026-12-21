@@ -83,6 +83,9 @@ pub fn trace(p: &mut impl Probe, timeout: Duration, mut on_hop: impl FnMut(&Hop)
     while hops.last().is_some_and(|h| h.rtt_ms.is_none()) {
         hops.pop();
     }
+    if hops.is_empty() {
+        return Err(io::Error::other("aucun routeur ne répond (pare-feu ou réseau filtré)"));
+    }
     Ok(hops)
 }
 
@@ -193,6 +196,14 @@ mod tests {
         let hops = trace(&mut n, T, |_| {}).unwrap();
         assert_eq!(hops.len(), 3);
         assert!(!hops.iter().any(|h| h.reached));
+    }
+
+    #[test]
+    fn fully_filtered_path_is_an_error_not_zero_hops() {
+        let mut n = net();
+        n.target_ttl = 40;
+        n.silent = (1..40).collect();
+        assert!(trace(&mut n, T, |_| {}).is_err());
     }
 
     #[test]
