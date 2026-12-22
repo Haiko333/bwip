@@ -5,26 +5,7 @@
 
 bwip ne s'arrête pas au débit. Il mesure ce qui fait vraiment ramer une visio ou une partie en ligne : la **latence quand la ligne est chargée** (bufferbloat), la perte de paquets, le DNS et le chemin jusqu'au serveur. Puis il le dit en une phrase.
 
-```
-▍bwip  Cloudflare CDG · FAI AS12322 · terminé en 8,6 s · 21:04
-┌ ↓ téléchargement ───────── Mbit/s ┐┌ ↑ envoi ───────────────── Mbit/s ┐
-│302,2 Mbit/s     pic 304,1 · 6 flux││90,8 Mbit/s      pic 128,0 · 4 flux│
-│⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿││      ⣶⣤⣀⣀⣀⣸⣿⣿⣇⣀⣀⣰⣾⣿⣿⣷⣀⣀⣶⣿⣿⣿⣶⣶⣀⣀│
-└───────────────────────────────────┘└──────────────────────────────────┘
-┌ latence pendant tout le test ─ ms ┐┌ diagnostic ──────────────────────┐
-│repos 10 ms   sous charge 92 ms    ││bufferbloat  C  +81 ms            │
-│              ⢀⡠⠄ ⠤ ⠤⣀⡀⠠⠄ ⠒⣀ ⢀⣀⡀⠠⠤ ││perte       0,0 % sur 50          │
-│⠤⠔⠢⠔⠒⠤⠤⠤⠔⠢⠤⠤⠤                     ││dns 17 ms · mtu 1500 · 7 sauts    │
-└───────────────────────────────────┘└──────────────────────────────────┘
-┌ lecture ──────────────────────────────────────────────────────────────┐
-│Rapide, mais la latence s’envole sous charge                           │
-│La ligne tient la 4K et la visio sans problème. Mais quand elle est    │
-│chargée, la latence passe de 10 à 92 ms : un appel ou une partie en    │
-│ligne rame pendant un gros téléchargement. C’est du bufferbloat,       │
-│souvent réglable sur la box (SQM ou QoS).                              │
-└───────────────────────────────────────────────────────────────────────┘
- R relancer  C palette : auto  P privé : non  H historique  T chemin  Q quitter
-```
+![bwip dans le terminal : débit, latence sous charge, diagnostic, chemin et palettes](docs/demo.gif)
 
 ## Ce que mesure bwip
 
@@ -43,7 +24,10 @@ Les sondes ICMP fonctionnent **sans droits administrateur** : socket ICMP « dat
 
 ## Installation
 
-Binaires pour Linux (x86_64, arm64), macOS (Apple Silicon, Intel) et Windows sur la page [Releases](https://github.com/Haiko333/bwip/releases).
+Télécharge l'archive de ton système sur la page [Releases](https://github.com/Haiko333/bwip/releases) (Linux x86_64 et arm64, macOS Apple Silicon et Intel, Windows), décompresse-la et lance `bwip`.
+
+- **macOS** : le binaire n'est pas signé. Au premier lancement, autorise-le avec `xattr -d com.apple.quarantine ./bwip`.
+- **Windows** : utilise Windows Terminal (l'ancienne console affiche mal les graphes). SmartScreen peut avertir au premier lancement : « Informations complémentaires » puis « Exécuter quand même ».
 
 Avec Rust :
 
