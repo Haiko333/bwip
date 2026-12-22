@@ -23,7 +23,7 @@ Direction retenue le 2026-12-19 (maquette : `design-lab/console/index.html`, non
 | `line` | `oklch(0.82 0.02 255)` `#bcc5d1` | `oklch(0.36 0.03 265)` `#353d4d` | `oklch(0.38 0.06 65)` `#583b1d` |
 | `ink` | `oklch(0.25 0.04 265)` `#182135` | `oklch(0.92 0.015 250)` `#dde6ee` | `oklch(0.85 0.14 75)` `#ffc05a` |
 | `muted` | `oklch(0.5 0.03 260)` `#596475` | `oklch(0.7 0.025 255)` `#94a0ae` | `oklch(0.66 0.09 70)` `#b68852` |
-| `down` | `oklch(0.55 0.16 155)` `#008b45` | `oklch(0.78 0.15 155)` `#59d38c` | `oklch(0.85 0.14 75)` `#ffc05a` |
+| `down` | `oklch(0.5 0.15 155)` `#007a3a` | `oklch(0.78 0.15 155)` `#59d38c` | `oklch(0.85 0.14 75)` `#ffc05a` |
 | `up` | `oklch(0.55 0.2 330)` `#ad36a7` | `oklch(0.75 0.17 335)` `#ee80d8` | `oklch(0.72 0.12 60)` `#db9152` |
 | `lat` | `oklch(0.62 0.15 65)` `#c26f00` | `oklch(0.82 0.14 75)` `#f9b64f` | `oklch(0.92 0.09 90)` `#fce39f` |
 | `bad` | `oklch(0.55 0.2 28)` `#cc2823` | `oklch(0.72 0.17 30)` `#fd7562` | `oklch(0.72 0.17 35)` `#fc7756` |

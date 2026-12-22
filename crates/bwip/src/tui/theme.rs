@@ -40,11 +40,11 @@ pub fn theme(p: Palette) -> Theme {
             ink: rgb(0x182135),
             muted: rgb(0x596475),
             line: rgb(0xbcc5d1),
-            down: rgb(0x008b45),
+            down: rgb(0x007a3a),
             up: rgb(0xad36a7),
             lat: rgb(0xc26f00),
             bad: rgb(0xcc2823),
-            ok: rgb(0x008b45),
+            ok: rgb(0x007a3a),
         },
         Palette::Nuit => Theme {
             bg: rgb(0x0b0f18),
