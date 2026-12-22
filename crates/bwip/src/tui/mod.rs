@@ -75,8 +75,13 @@ pub async fn run(s: Settings) -> std::io::Result<()> {
                 if k.kind != KeyEventKind::Press {
                     continue;
                 }
-                let ctrl_c = k.modifiers.contains(KeyModifiers::CONTROL) && k.code == KeyCode::Char('c');
-                match (k.code, app.view) {
+                // Majuscules acceptées : la barre de touches les affiche ainsi (et Verr. Maj.).
+                let code = match k.code {
+                    KeyCode::Char(c) => KeyCode::Char(c.to_ascii_lowercase()),
+                    other => other,
+                };
+                let ctrl_c = k.modifiers.contains(KeyModifiers::CONTROL) && code == KeyCode::Char('c');
+                match (code, app.view) {
                     _ if ctrl_c => break Ok(()),
                     (KeyCode::Char('q'), _) => break Ok(()),
                     (KeyCode::Esc, View::Main) => break Ok(()),

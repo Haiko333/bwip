@@ -71,11 +71,13 @@ fn panel<'a>(t: &Theme, title: Vec<Span<'a>>, tag: impl Into<String>) -> Block<'
     let mut spans = vec![Span::raw(" ")];
     spans.extend(title);
     spans.push(Span::raw(" "));
-    Block::bordered()
+    let tag = tag.into();
+    let block = Block::bordered()
         .border_style(Style::default().fg(t.line))
         .title(Line::from(spans).style(Style::default().fg(t.ink).add_modifier(Modifier::BOLD)))
-        .title(Line::from(format!(" {} ", tag.into())).right_aligned().style(muted(t)))
-        .style(base(t))
+        .style(base(t));
+    // Sans étiquette, pas de titre de droite : il laisserait un trou dans la bordure.
+    if tag.is_empty() { block } else { block.title(Line::from(format!(" {tag} ")).right_aligned().style(muted(t))) }
 }
 
 /// Valeur affichée, décryptée à la fin du test.
