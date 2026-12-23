@@ -242,7 +242,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "bwip"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "bwip-core",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "bwip-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "bwip-net",
@@ -276,7 +276,7 @@ dependencies = [
 
 [[package]]
 name = "bwip-net"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "socket2",

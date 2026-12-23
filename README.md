@@ -24,16 +24,34 @@ Les sondes ICMP fonctionnent **sans droits administrateur** : socket ICMP « dat
 
 ## Installation
 
-Télécharge l'archive de ton système sur la page [Releases](https://github.com/Haiko333/bwip/releases) (Linux x86_64 et arm64, macOS Apple Silicon et Intel, Windows), décompresse-la et lance `bwip`.
-
-- **macOS** : le binaire n'est pas signé. Au premier lancement, autorise-le avec `xattr -d com.apple.quarantine ./bwip`.
-- **Windows** : utilise Windows Terminal (l'ancienne console affiche mal les graphes). SmartScreen peut avertir au premier lancement : « Informations complémentaires » puis « Exécuter quand même ».
-
-Avec Rust :
+**Linux et macOS**
 
 ```sh
-cargo install --git https://github.com/Haiko333/bwip bwip
+curl -fsSL https://raw.githubusercontent.com/Haiko333/bwip/main/install.sh | sh
 ```
+
+Le script installe `bwip` dans `~/.local/bin` (ou dans `BWIP_INSTALL_DIR`). Il vérifie l'empreinte SHA-256 de l'archive. Le binaire Linux est statique et tourne sur toute distribution, sur x86_64 comme sur arm64.
+
+**Windows** (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/Haiko333/bwip/main/install.ps1 | iex
+```
+
+Le script installe `bwip.exe` dans `%LOCALAPPDATA%\Programs\bwip` et l'ajoute au PATH. Lance bwip dans Windows Terminal : l'ancienne console affiche mal les graphes.
+
+Relancer le script met bwip à jour. `BWIP_VERSION=v0.1.1` installe une version précise.
+
+**Avec Rust**
+
+```sh
+cargo install bwip
+```
+
+**À la main** : télécharge l'archive de ton système sur la page [Releases](https://github.com/Haiko333/bwip/releases), puis décompresse-la.
+
+- **macOS** : le binaire n'est pas signé. Après un téléchargement par le navigateur, autorise-le avec `xattr -d com.apple.quarantine ./bwip`. Le script d'installation n'a pas ce problème.
+- **Windows** : SmartScreen peut avertir au premier lancement : « Informations complémentaires » puis « Exécuter quand même ».
 
 ## Utilisation
 

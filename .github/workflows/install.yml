@@ -1,0 +1,47 @@
+name: install
+
+# Essaie install.sh et install.ps1 contre une release publiée, lancé à la main.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à installer (vide : la dernière)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    env:
+      BWIP_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: install.sh
+        if: runner.os != 'Windows'
+        run: sh install.sh && ~/.local/bin/bwip --version
+      # Le binaire Linux est statique : il doit tourner sur une vieille glibc et sur musl.
+      - name: old distributions
+        if: runner.os == 'Linux'
+        run: |
+          for image in debian:11 alpine:3; do
+            docker run --rm -v "$HOME/.local/bin:/b:ro" "$image" /b/bwip --version
+          done
+      - name: install.ps1
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./install.ps1
+          & "$env:LOCALAPPDATA\Programs\bwip\bwip.exe" --version
+      - name: install.ps1 (Windows PowerShell 5.1, comme irm | iex)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Get-Content -Raw -Encoding UTF8 install.ps1 | Invoke-Expression
+          & "$env:LOCALAPPDATA\Programs\bwip\bwip.exe" --version

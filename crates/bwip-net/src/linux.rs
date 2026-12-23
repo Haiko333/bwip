@@ -105,7 +105,7 @@ impl Prober {
         msg.msg_iov = &mut iov;
         msg.msg_iovlen = 1;
         msg.msg_control = control.as_mut_ptr().cast();
-        msg.msg_controllen = control.len();
+        msg.msg_controllen = control.len() as _; // size_t on glibc, u32 on musl
         // SAFETY : msg pointe vers des tampons valides.
         let n = unsafe { libc::recvmsg(self.sock.as_raw_fd(), &mut msg, libc::MSG_ERRQUEUE | libc::MSG_DONTWAIT) };
         if n < 0 {

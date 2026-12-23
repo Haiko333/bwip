@@ -32,6 +32,10 @@ jobs:
       - name: format
         if: matrix.os == 'ubuntu-latest'
         run: cargo fmt --all -- --check
+      # Les releases Linux sont en musl : la couche ICMP doit compiler sur ses types libc.
+      - name: check musl
+        if: matrix.os == 'ubuntu-latest'
+        run: rustup target add x86_64-unknown-linux-musl && cargo clippy -p bwip-net --all-targets --target x86_64-unknown-linux-musl -- -D warnings
       - name: clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       # Les tests n'appellent jamais Cloudflare : ils utilisent un faux serveur local.
