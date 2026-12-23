@@ -4,6 +4,8 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # Lancé à la main : construit les archives sans publier de release (pour essayer la chaîne).
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,8 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu, archive: tar.gz }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
+          # musl : binaire statique, il tourne sur toute distribution quelle que soit sa glibc.
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, archive: tar.gz }
           - { os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
           - { os: macos-latest, target: x86_64-apple-darwin, archive: tar.gz }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
@@ -30,13 +33,19 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
+      - name: musl toolchain
+        if: contains(matrix.target, 'musl')
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq musl-tools
+          echo "CC_$(echo ${{ matrix.target }} | tr - _)=musl-gcc" >> "$GITHUB_ENV"
       - name: build
         run: cargo build --release --locked -p bwip --target ${{ matrix.target }}
       - name: package (unix)
         if: matrix.archive == 'tar.gz'
         shell: bash
         run: |
-          name="bwip-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          "target/${{ matrix.target }}/release/bwip" --version
+          name="bwip-${GITHUB_REF_NAME//\//-}-${{ matrix.target }}"
           mkdir "$name"
           cp "target/${{ matrix.target }}/release/bwip" README.md LICENSE "$name/"
           tar czf "$name.tar.gz" "$name"
@@ -45,7 +54,7 @@ jobs:
         if: matrix.archive == 'zip'
         shell: pwsh
         run: |
-          $name = "bwip-$env:GITHUB_REF_NAME-${{ matrix.target }}"
+          $name = "bwip-$($env:GITHUB_REF_NAME -replace '/', '-')-${{ matrix.target }}"
           New-Item -ItemType Directory $name | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/bwip.exe", README.md, LICENSE $name
           Compress-Archive $name "$name.zip"
@@ -57,6 +66,7 @@ jobs:
 
   release:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
