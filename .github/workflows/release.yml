@@ -66,7 +66,9 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publie même si un OS manque (runner macOS jamais attribué, par exemple) :
+    # relancer ensuite ses jobs ajoute ses archives à la release existante.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
